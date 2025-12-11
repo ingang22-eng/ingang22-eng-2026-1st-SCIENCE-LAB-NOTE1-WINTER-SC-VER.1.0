@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>통합과학 1타 필기노트 (심화 ver)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@300;400;700&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #fdfbf7;
+            --line-color: #e0e0e0;
+            --text-color: #2c3e50;
+            --highlight-yellow: linear-gradient(120deg, rgba(255, 255, 100, 0.6) 0%, rgba(255, 255, 100, 0.6) 100%);
+            --highlight-pink: linear-gradient(120deg, rgba(255, 183, 178, 0.6) 0%, rgba(255, 183, 178, 0.6) 100%);
+            --highlight-blue: linear-gradient(120deg, rgba(168, 230, 255, 0.6) 0%, rgba(168, 230, 255, 0.6) 100%);
+            --red-pen: #e74c3c;
+            --blue-pen: #2980b9;
+        }
+        
+        body { 
+            font-family: 'Gaegu', cursive; 
+            background-color: #eee; 
+            color: var(--text-color); 
+            margin: 0; 
+            padding: 20px; 
+            line-height: 2.0; 
+            word-break: keep-all; 
+        }
+
+        .notebook-container { max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 50px; }
+
+        .page { 
+            background-color: var(--bg-color); 
+            padding: 50px; 
+            border-radius: 5px; 
+            box-shadow: 2px 2px 10px rgba(0,0,0,0.1); 
+            position: relative; 
+            background-image: linear-gradient(var(--line-color) 1px, transparent 1px); 
+            background-size: 100% 30px; 
+            break-inside: avoid;
+            page-break-inside: avoid;
+            z-index: 0; /* 배경 선과의 레이어 정리를 위한 기준점 */
+            
+            /* [중요] 화면과 똑같이 출력되도록 색상 조정 강제 */
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        /* 왼쪽 빨간색 선 설정 (글자 뒤로 가도록 z-index 조정) */
+        .page::before { 
+            content: ''; 
+            position: absolute; 
+            left: 15px; /* 글자와 겹치지 않게 왼쪽으로 이동 */
+            top: 0; 
+            bottom: 0; 
+            width: 2px; 
+            border-left: 2px double #ff9a9e; 
+            z-index: -1; /* 글자보다 뒤에 위치 */
+            
+            /* [중요] 인쇄 시에도 선이 보이도록 강제 */
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        /* 모든 콘텐츠는 빨간 선보다 위에 오도록 설정 */
+        .page > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        h1 { 
+            font-family: 'Nanum Pen Script', cursive; 
+            font-size: 3.5rem; 
+            text-align: center; 
+            margin-bottom: 40px; 
+            color: var(--text-color); 
+            text-decoration: underline wavy var(--red-pen); 
+            line-height: 1.3;
+        }
+
+        h2 { 
+            font-size: 2.2rem; 
+            color: var(--blue-pen); 
+            margin-top: 40px; 
+            margin-bottom: 25px;
+            border-bottom: 2px solid var(--blue-pen); 
+            display: inline-block; 
+            line-height: 1.5;
+        }
+
+        .highlight-y { background: var(--highlight-yellow); padding: 2px 6px; border-radius: 5px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;}
+        .highlight-p { background: var(--highlight-pink); padding: 2px 6px; border-radius: 5px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;}
+        .highlight-b { background: var(--highlight-blue); padding: 2px 6px; border-radius: 5px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;}
+        
+        .red-text { color: var(--red-pen); font-weight: bold; }
+        .blue-text { color: var(--blue-pen); font-weight: bold; }
+
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            margin: 30px 0; 
+            background-color: rgba(255,255,255,0.95); 
+            font-size: 1.3rem; 
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+        th, td { border: 2px solid #555; padding: 15px; text-align: center; line-height: 1.6; }
+        th { background-color: #f0f0f0; font-weight: bold; }
+
+        .note-box { 
+            border: 2px dashed #aaa; 
+            padding: 30px; 
+            margin: 40px 0; 
+            background-color: #fffde7; 
+            border-radius: 15px; 
+            line-height: 1.8; 
+            box-shadow: 3px 3px 8px rgba(0,0,0,0.05);
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        ul { list-style-type: none; padding-left: 15px; margin-top: 10px; }
+        li::before { content: "• "; color: var(--red-pen); font-weight: bold; margin-right: 8px;}
+        li { margin-bottom: 15px; font-size: 1.3rem; }
+        
+        sub { font-size: 0.7em; vertical-align: sub; line-height: 0; }
+        sup { font-size: 0.7em; vertical-align: super; line-height: 0; }
+
+        /* [PDF 저장 시 적용되는 스타일] */
+        @media print {
+            body { 
+                background-color: white; 
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .notebook-container { width: 100%; max-width: none; gap: 0; }
+            
+            .page { 
+                box-shadow: none; 
+                border: none; /* 출력 시 외곽선 제거 */
+                margin-bottom: 0; 
+                break-after: page; /* 페이지마다 확실하게 나눔 */
+                min-height: 27cm; /* A4 용지 높이에 맞춰 노트 줄무늬가 끝까지 나오도록 설정 */
+                padding: 40px 50px; /* 여백 조정 */
+            }
+            
+            .note-box { break-inside: avoid; } 
+            
+            /* 빨간 선 위치 재확인 */
+            .page::before { 
+                left: 15px; 
+                z-index: -1; 
+                border-left: 2px double #ff9a9e !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+        }
+
+        @media (max-width: 768px) { h1 { font-size: 2.5rem; } .page { padding: 20px; } table { font-size: 1rem; } }
+    </style>
+</head>
+<body>
+    <div class="notebook-container">
+        
+        <!-- Page 1: 우주론 비교 & 팽창 -->
+        <div class="page">
+            <h1>01. 우주의 탄생과 팽창 (심화)</h1>
+            
+            <h2>1. 허블의 법칙과 팽창 우주</h2>
+            <ul>
+                <li><strong>도플러 효과 (적색 편이):</strong> 외부 은하에서 오는 빛의 스펙트럼이 붉은색 쪽으로 치우침.
+                    <ul>
+                        <li>의미: 은하들이 우리에게서 <span class="red-text">멀어지고 있다</span>.</li>
+                        <li>파장이 길어짐 = 거리가 멀어짐.</li>
+                    </ul>
+                </li>
+                <li><strong>허블 법칙:</strong> <em>V</em> = <em>Hr</em>
+                    <ul>
+                        <li><em>V</em>: 후퇴 속도, <em>r</em>: 은하까지의 거리, <em>H</em>: 허블 상수</li>
+                        <li>해석: <span class="highlight-y">멀리 있는 은하일수록 더 빠른 속도로 멀어진다.</span></li>
+                    </ul>
+                </li>
+                <li><strong>우주의 나이:</strong> 1/<em>H</em> (약 138억 년)</li>
+                <li><strong>우주의 크기:</strong> 관측 가능한 우주의 크기 (빛의 속도 × 우주의 나이)</li>
+            </ul>
+
+            <div class="note-box">
+                <strong>⚠️ 서술형 포인트: 팽창의 중심?</strong><br><br>
+                우주는 <strong>중심이 없다.</strong> (풍선 표면의 점들이 서로 멀어지는 것과 같음)<br>
+                모든 은하에서 관측해도 다른 은하들이 멀어지는 것처럼 보임.<br>
+                "우리 은하가 우주의 중심이다" → <span class="red-text">절대 틀림 (X)</span>
+            </div>
+
+            <h2>2. 대립했던 두 우주론 (정상 vs 빅뱅)</h2>
+            <table>
+                <tr>
+                    <th>구분</th>
+                    <th>빅뱅 우주론 (가모)</th>
+                    <th>정상 우주론 (호일)</th>
+                </tr>
+                <tr>
+                    <td>주장</td>
+                    <td>과거에 대폭발 후 팽창함</td>
+                    <td>우주는 영원히 같은 모습임</td>
+                </tr>
+                <tr>
+                    <td>우주 크기</td>
+                    <td><span class="red-text">팽창 (증가)</span></td>
+                    <td><span class="red-text">팽창 (증가)</span></td>
+                </tr>
+                <tr>
+                    <td>질량</td>
+                    <td><span class="blue-text">일정</span> (생성 X)</td>
+                    <td><span class="red-text">증가</span> (빈 공간에서 계속 생성)</td>
+                </tr>
+                <tr>
+                    <td>밀도</td>
+                    <td><span class="blue-text">감소 (↓)</span> (빽빽 → 널널)</td>
+                    <td>일정 (빈 공간이 채워짐)</td>
+                </tr>
+                <tr>
+                    <td>온도</td>
+                    <td><span class="blue-text">감소 (↓)</span> (식어감)</td>
+                    <td>일정</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Page 2: 빅뱅과 입자의 탄생 상세 -->
+        <div class="page">
+            <h1>02. 우주 초기 입자의 생성 (상세)</h1>
+            
+            <h2>1. 시간 흐름에 따른 입자 생성 순서</h2>
+            <ul>
+                <li><strong>빅뱅 직후:</strong> 에너지가 물질로 변환 (E=mc<sup>2</sup>)
+                    <ul>
+                        <li>기본 입자 생성: 쿼크(6종), 경입자(전자 등 6종)</li>
+                        <li>가장 중요한 기본 입자: <span class="highlight-y">업 쿼크(u), 다운 쿼크(d), 전자(e<sup>-</sup>)</span></li>
+                    </ul>
+                </li>
+                <li><strong>쿼크의 결합:</strong> 3개의 쿼크가 모여 중입자(양성자, 중성자) 형성
+                    <ul>
+                        <li><span class="red-text">양성자(p):</span> uud (+2/3 + 2/3 - 1/3 = <strong>+1</strong>)</li>
+                        <li><span class="blue-text">중성자(n):</span> udd (+2/3 - 1/3 - 1/3 = <strong>0</strong>)</li>
+                    </ul>
+                </li>
+            </ul>
+
+            <div class="note-box">
+                <strong>🔥 심화: 왜 양성자가 중성자보다 많아졌을까? (7:1의 비밀)</strong><br><br>
+                1. <strong>초기 (1:1):</strong> 온도가 너무 높아 양성자↔중성자 변환이 자유로움.<br>
+                2. <strong>시간 경과 (온도 하강):</strong><br>
+                - 중성자(질량 큼) → 양성자(질량 작음): 에너지 방출 (쉬움, 자연스러움)<br>
+                - 양성자(질량 작음) → 중성자(질량 큼): 에너지 흡수 (어려움, 잘 안 일어남)<br>
+                3. <strong>결과:</strong> 중성자는 자꾸 양성자로 변하고, 반대는 안 되니 <span class="highlight-p">양성자 비율이 압도적으로 높아짐 (7:1)</span>
+            </div>
+
+            <h2>2. 헬륨 원자핵의 생성 (빅뱅 후 3분)</h2>
+            <ul>
+                <li><strong>시기:</strong> 빅뱅 후 약 3분 (온도 약 10억 K)</li>
+                <li><strong>과정:</strong> 양성자와 중성자가 강력(핵력)에 의해 결합</li>
+                <li><strong>수소 : 헬륨 질량비 계산 (서술형 단골!)</strong>
+                    <ul>
+                        <li>개수비 = 양성자 14개 : 중성자 2개 (7:1 비율 적용)</li>
+                        <li>헬륨 핵 생성: 양성자 2개 + 중성자 2개 필요</li>
+                        <li>남은 것: 양성자 12개 (그대로 수소 원자핵 12개 됨)</li>
+                        <li>최종 개수: 수소 12개 vs 헬륨 1개 (12:1)</li>
+                        <li>최종 질량: (1 × 12) : (4 × 1) = <strong>12 : 4 = 3 : 1</strong></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Page 3: 빅뱅의 증거 -->
+        <div class="page">
+            <h1>03. 빅뱅 우주론의 결정적 증거</h1>
+
+            <h2>1. 우주 배경 복사 (Cosmic Microwave Background)</h2>
+            <ul>
+                <li><strong>예측 (가모):</strong> 빅뱅으로 시작했다면, 우주가 식으면서 퍼져 나간 빛이 관측될 것이다. (약 3K 예측)</li>
+                <li><strong>형성 시기:</strong> <span class="red-text">빅뱅 후 38만 년</span> (온도 약 3,000K)
+                    <ul>
+                        <li><strong>이전(불투명):</strong> 전자들이 자유롭게 돌아다니며 빛과 충돌(산란)함.</li>
+                        <li><strong>이후(투명):</strong> 온도가 낮아져 전자가 원자핵에 잡힘(원자 생성). <span class="highlight-y">빛이 방해 없이 직진 시작!</span></li>
+                    </ul>
+                </li>
+                <li><strong>관측 (펜지어스, 윌슨):</strong> 통신 실험 중 우주 모든 방향에서 오는 잡음 발견.
+                    <ul>
+                        <li>약 <strong>2.7K</strong>에 해당하는 마이크로파 파장과 일치함.</li>
+                        <li>3,000K였던 빛이 우주 팽창으로 파장이 길어져 2.7K가 됨.</li>
+                    </ul>
+                </li>
+            </ul>
+
+            <h2>2. 수소와 헬륨의 질량비 (3:1)</h2>
+            <ul>
+                <li><strong>예측:</strong> 빅뱅 이론으로 계산하면 양성자:중성자 비율 변화에 따라 3:1이 나와야 함.</li>
+                <li><strong>관측:</strong> 우주 전역의 별빛 스펙트럼 분석 결과, 실제로 수소 약 74%, 헬륨 약 24%로 관측됨.</li>
+                <li><strong>결론:</strong> 이론값과 관측값이 완벽하게 일치함 → 빅뱅 이론의 강력한 증거!</li>
+            </ul>
+
+            <div class="note-box">
+                <strong>⚠️ 오답 함정: 도플러 효과는 빅뱅의 증거?</strong><br><br>
+                도플러 효과(적색 편이)는 <strong>"우주가 팽창한다"</strong>는 증거입니다.<br>
+                하지만 정상 우주론도 우주 팽창은 인정하므로, <span class="red-text">빅뱅 우주론만의 증거는 아닙니다.</span><br>
+                빅뱅만의 증거는 <strong>1. 우주 배경 복사, 2. 수소-헬륨 질량비 3:1</strong> 두 가지입니다.
+            </div>
+        </div>
+
+        <!-- Page 4: 스펙트럼 분석 상세 -->
+        <div class="page">
+            <h1>04. 빛과 스펙트럼 분석 (완전 정복)</h1>
+
+            <h2>1. 스펙트럼의 원리 (보어 모형 심화)</h2>
+            <ul>
+                <li><strong>에너지 준위 (껍질):</strong> 전자는 원자핵 주위의 특정한 궤도(K, L, M...)에만 존재.</li>
+                <li><strong>전자의 이동 (전이):</strong>
+                    <ul>
+                        <li><strong>흡수 (↑):</strong> 낮은 궤도 → 높은 궤도 (에너지 흡수, 뜨거워짐)</li>
+                        <li><strong>방출 (↓):</strong> 높은 궤도 → 낮은 궤도 (에너지 방출, 빛 나옴)</li>
+                    </ul>
+                </li>
+                <li><strong>파장과 에너지:</strong> E = hf = hc/λ (에너지가 클수록 파장은 짧다/진동수는 크다)
+                    <ul>
+                        <li>보라색(자외선 쪽): 에너지 큼, 파장 짧음.</li>
+                        <li>빨간색(적외선 쪽): 에너지 작음, 파장 김.</li>
+                    </ul>
+                </li>
+            </ul>
+
+            <h2>2. 스펙트럼의 종류 상세 비교</h2>
+            <table>
+                <tr>
+                    <th>구분</th>
+                    <th>모양</th>
+                    <th>생성 조건</th>
+                    <th>예시</th>
+                </tr>
+                <tr>
+                    <td>연속 스펙트럼</td>
+                    <td>무지개색 띠 (끊김 없음)</td>
+                    <td>고온의 고체, 고밀도 기체, 백열등</td>
+                    <td>백열전구, 태양 빛 자체</td>
+                </tr>
+                <tr>
+                    <td><span class="red-text">방출(선) 스펙트럼</span></td>
+                    <td>검은 바탕 + <strong>밝은 색 선</strong></td>
+                    <td><strong>고온의 기체</strong>에서 전자가 낮은 곳으로 떨어질 때</td>
+                    <td>성운의 빛, 기체 방전관</td>
+                </tr>
+                <tr>
+                    <td><span class="blue-text">흡수(선) 스펙트럼</span></td>
+                    <td>무지개 바탕 + <strong>검은 선</strong></td>
+                    <td>별빛이 <strong>저온의 기체</strong>를 통과할 때 (에너지 뺏김)</td>
+                    <td>별의 대기 통과 빛, 태양 스펙트럼(프라운호퍼 선)</td>
+                </tr>
+            </table>
+
+            <div class="note-box">
+                <strong>💡 스펙트럼 분석으로 알 수 있는 것</strong><br><br>
+                1. <strong>원소의 종류:</strong> 선의 위치(파장)는 원소마다 지문처럼 고유하다.<br>
+                2. <strong>원소의 함량(질량):</strong> 선의 <strong>굵기(폭)</strong>가 넓고 진할수록 그 원소가 많다.<br>
+                3. 같은 원소라면 방출선의 위치와 흡수선의 위치는 <span class="highlight-y">정확히 일치한다.</span>
+            </div>
+        </div>
+
+        <!-- Page 5: 별의 탄생과 진화 상세 -->
+        <div class="page">
+            <h1>05. 별의 탄생과 에너지원</h1>
+
+            <h2>1. 별이 태어나는 곳 (성운)</h2>
+            <ul>
+                <li><strong>성운(Nebula):</strong> 우주 공간에 가스와 먼지가 모여 있는 곳.</li>
+                <li><strong>별 탄생 조건 (암흑 성운):</strong>
+                    <ul>
+                        <li><strong>밀도:</strong> <span class="highlight-y">높아야 함</span> (물질이 많아야 뭉침)</li>
+                        <li><strong>온도:</strong> <span class="highlight-b">낮아야 함</span> (운동 에너지가 작아야 흩어지지 않고 뭉침)</li>
+                    </ul>
+                </li>
+                <li><strong>원시별 생성:</strong> 중력 수축 → 위치 에너지 감소 → 열 에너지 발생 (온도 상승)</li>
+            </ul>
+
+            <h2>2. 주계열성 (Main Sequence Star)</h2>
+            <ul>
+                <li><strong>정의:</strong> 중심부 온도가 <span class="red-text">1,000만 K</span> 이상 되어 핵융합을 시작한 별.</li>
+                <li><strong>에너지원:</strong> <span class="highlight-p">수소 핵융합 반응</span>
+                    <ul>
+                        <li>4개의 수소 핵(<sup>1</sup>H) → 1개의 헬륨 핵(<sup>4</sup>He)</li>
+                        <li><strong>질량 결손:</strong> 반응 전 질량 > 반응 후 질량</li>
+                        <li>사라진 질량이 에너지로 변환 (E=mc<sup>2</sup>) → 빛과 열 방출.</li>
+                    </ul>
+                </li>
+                <li><strong>정역학적 평형:</strong>
+                    <ul>
+                        <li>내부 압력(팽창하려는 힘) = 중력(수축하려는 힘)</li>
+                        <li>힘이 평형을 이루어 <span class="highlight-y">크기가 일정하게 유지됨</span> (별의 일생 중 90% 기간).</li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Page 6: 별의 진화와 원소 생성 -->
+        <div class="page">
+            <h1>06. 별의 진화와 무거운 원소의 탄생</h1>
+
+            <h2>1. 질량이 태양 정도인 별의 진화</h2>
+            <ul>
+                <li><strong>주계열성:</strong> 수소 고갈 → 중심부 수축, 온도 상승 → 외곽 팽창</li>
+                <li><strong>적색 거성:</strong>
+                    <ul>
+                        <li>중심 온도 <strong>1억 K</strong> 도달 → <span class="red-text">헬륨 핵융합</span> 시작</li>
+                        <li>3개의 헬륨(He) → 1개의 <span class="highlight-y">탄소(C), 산소(O)</span> 생성</li>
+                    </ul>
+                </li>
+                <li><strong>최후:</strong>
+                    <ul>
+                        <li>중심부: <strong>백색 왜성</strong> (더 이상 융합 X, 탄소/산소 덩어리)</li>
+                        <li>주변부: <strong>행성상 성운</strong> (우주로 물질 방출)</li>
+                    </ul>
+                </li>
+            </ul>
+
+            <h2>2. 질량이 태양보다 10배 이상 큰 별</h2>
+            <ul>
+                <li><strong>초거성 (Supergiant):</strong>
+                    <ul>
+                        <li>온도가 훨씬 높아 탄소, 산소, 네온, 마그네슘, 규소 등 계속 융합.</li>
+                        <li>중심부에서 최종적으로 <span class="red-text">철(Fe)</span>까지 생성.</li>
+                        <li><strong>Why 철까지?</strong> 철은 원자핵 중 가장 안정해서 더 이상 융합하지 않음.</li>
+                    </ul>
+                </li>
+                <li><strong>초신성 폭발 (Supernova):</strong>
+                    <ul>
+                        <li>철 핵이 중력을 못 이겨 붕괴 → 대폭발 발생.</li>
+                        <li>폭발의 엄청난 에너지로 <span class="highlight-p">철보다 무거운 원소</span> 생성 (금(Au), 납(Pb), 우라늄(U)).</li>
+                    </ul>
+                </li>
+                <li><strong>최후:</strong> 중성자별 또는 블랙홀</li>
+            </ul>
+        </div>
+
+        <!-- Page 7: 태양계와 지구의 형성 -->
+        <div class="page">
+            <h1>07. 태양계와 지구의 역사</h1>
+            
+            <h2>1. 태양계 성운설 (과정 중요!)</h2>
+            <ol>
+                <li><strong>태양계 성운 형성:</strong> 초신성 폭발 잔해 등이 모여 거대 성운 형성 (약 50억 년 전).</li>
+                <li><strong>수축과 회전:</strong> 중력 수축하며 회전 속도 빨라짐 → 원반 모양 형성.</li>
+                <li><strong>원시 태양 형성:</strong> 중심부 온도/압력 상승 → 원시 태양.</li>
+                <li><strong>미행성체 형성:</strong> 원반의 물질들이 뭉쳐 수많은 미행성체 생성.</li>
+                <li><strong>행성 형성:</strong> 미행성체끼리 충돌/병합 → 원시 행성 탄생.</li>
+            </ol>
+
+            <div class="note-box">
+                <strong>🌍 지구형 행성 vs 목성형 행성</strong><br><br>
+                - <strong>지구형(내행성):</strong> 태양과 가까워 온도 높음 → 가벼운 기체 날아감 → <span class="red-text">암석, 금속</span> 위주 (밀도 큼).<br>
+                - <strong>목성형(외행성):</strong> 태양과 멀어 온도 낮음 → 물, 메테인, 암모니아 등 얼음 + 수소/헬륨 가스 → <span class="blue-text">기체</span> 위주 (밀도 작음).
+            </div>
+
+            <h2>2. 지구의 탄생과 생명체 출현</h2>
+            <ul>
+                <li><strong>미행성체 충돌:</strong> 지구 크기 증가, 충돌열 발생.</li>
+                <li><strong><span class="red-text">마그마의 바다</span>:</strong> 충돌열 + 온실 효과 + 방사성 동위원소 붕괴열 → 전체 용융.</li>
+                <li><strong>층상 구조 형성 (밀도 분리):</strong>
+                    <ul>
+                        <li>무거운 철/니켈 가라앉음 → <strong>핵</strong></li>
+                        <li>가벼운 규소/산소 떠오름 → <strong>맨틀/지각</strong></li>
+                    </ul>
+                </li>
+                <li><strong>원시 지각 & 바다 형성:</strong> 식으면서 지각 형성, 대기 중 수증기가 비가 되어 바다 형성</li>
+                <li><strong>산소의 역사:</strong>
+                    <ul>
+                        <li>최초 생명체(바다) → 광합성 생물(남세균) 출현 → 바다 속 산소 증가(산화철 형성).</li>
+                        <li>바다 포화 후 대기로 방출 → 대기 중 산소 농도 증가.</li>
+                        <li>성층권에서 자외선과 반응 → <span class="highlight-y">오존층(O<sub>3</sub>) 형성</span> → <strong>육상 생물 출현 가능!</strong></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Page 8: 주기율표의 역사와 구조 -->
+        <div class="page">
+            <h1>08. 원소의 규칙성 (주기율표 심화)</h1>
+            
+            <h2>1. 주기율표의 변천사 (시험 필출!)</h2>
+            <table>
+                <tr>
+                    <th>과학자</th>
+                    <th>기준</th>
+                    <th>내용 및 한계</th>
+                </tr>
+                <tr>
+                    <td>되베라이너</td>
+                    <td>원자량</td>
+                    <td><strong>세 쌍 원소설:</strong> 성질 비슷한 원소 3개를 묶음 (중간 원소 원자량이 평균값).<br>예: Li, Na, K / Ca, Sr, Ba</td>
+                </tr>
+                <tr>
+                    <td>뉴랜즈</td>
+                    <td>원자량</td>
+                    <td><strong>옥타브설:</strong> 8번째마다 성질 반복.<br>한계: 20번 이후로는 잘 맞지 않음.</td>
+                </tr>
+                <tr>
+                    <td><span class="red-text">멘델레예프</span></td>
+                    <td>원자량</td>
+                    <td><strong>최초의 주기율표:</strong> 미발견 원소 예측(에카 규소=저마늄).<br>한계: 원자량 배열이 성질과 안 맞는 예외 발생 (Ar, K 순서 역전).</td>
+                </tr>
+                <tr>
+                    <td><span class="highlight-y">모즐리</span></td>
+                    <td><span class="red-text">원자 번호</span></td>
+                    <td><strong>현대 주기율표:</strong> X선 실험으로 양성자 수(원자 번호) 결정.<br>멘델레예프의 예외 문제 해결.</td>
+                </tr>
+            </table>
+
+            <h2>2. 주기율표의 구조</h2>
+            <ul>
+                <li><strong>족 (Group):</strong> 세로줄 (1~18족). <span class="highlight-b">원자가 전자 수</span>가 같아 화학적 성질이 비슷함.</li>
+                <li><strong>주기 (Period):</strong> 가로줄 (1~7주기). <span class="highlight-p">전자 껍질 수</span>가 같음.</li>
+            </ul>
+
+            <div class="note-box">
+                <strong>⚠️ 킬러 함정: 원자가 전자 vs 최외각 전자</strong><br><br>
+                - 최외각 전자: 가장 바깥 껍질에 있는 전자 수.<br>
+                - 원자가 전자: 가장 바깥에 있으면서 <strong>반응에 참여하는</strong> 전자 수.<br>
+                <span class="red-text">18족(비활성 기체)</span>의 경우:<br>
+                최외각 전자 = 8개(He은 2개) / <strong>원자가 전자 = <span class="red-text">0개</span></strong>
+            </div>
+        </div>
+
+        <!-- Page 9: 금속과 비금속, 준금속 -->
+        <div class="page">
+            <h1>09. 원소의 분류 상세</h1>
+
+            <h2>1. 금속과 비금속 특징 비교</h2>
+            <table>
+                <tr>
+                    <th>구분</th>
+                    <th>금속 원소</th>
+                    <th>비금속 원소</th>
+                </tr>
+                <tr>
+                    <td>위치</td>
+                    <td>주기율표의 왼쪽, 가운데</td>
+                    <td>주기율표의 오른쪽 (수소 제외)</td>
+                </tr>
+                <tr>
+                    <td>상태 (실온)</td>
+                    <td>대부분 <span class="red-text">고체</span> (예외: 수은 Hg 액체)</td>
+                    <td>기체 또는 고체 (예외: 브로민 Br<sub>2</sub> 액체)</td>
+                </tr>
+                <tr>
+                    <td>특성</td>
+                    <td>광택 O, 열/전기 잘 통함, 전성/연성</td>
+                    <td>광택 X, 열/전기 안 통함 (예외: 흑연)</td>
+                </tr>
+                <tr>
+                    <td>이온 형성</td>
+                    <td>전자 잃고 <span class="red-text">양이온(+)</span> 되기 쉬움</td>
+                    <td>전자 얻고 <span class="blue-text">음이온(-)</span> 되기 쉬움</td>
+                </tr>
+            </table>
+
+            <h2>2. 준금속 (Metalloids)</h2>
+            <ul>
+                <li>금속과 비금속의 경계에 위치.</li>
+                <li>성질도 중간 (반도체의 성질).</li>
+                <li>예: 붕소(B), 규소(Si, 실리콘), 저마늄(Ge) 등.</li>
+            </ul>
+        </div>
+
+        <!-- Page 10: 알칼리 금속 -->
+        <div class="page">
+            <h1>10. 알칼리 금속 (1족)</h1>
+
+            <h2>1. 알칼리 금속의 특징</h2>
+            <ul>
+                <li><strong>종류:</strong> 리튬(Li), 나트륨(Na), 칼륨(K) 등 (<span class="red-text">수소 제외!</span>)</li>
+                <li><strong>전자 배치:</strong> 원자가 전자 1개 → 전자 1개 잃고 +1가 양이온 되기 쉬움.</li>
+                <li><strong>물리적 성질:</strong> 은백색 광택, 칼로 잘릴 정도로 무름, 밀도가 작음(물에 뜸).</li>
+            </ul>
+
+            <h2>2. 반응성 (시험 100% 출제)</h2>
+            <ul>
+                <li><strong>산소와의 반응:</strong> 공기 중에서 매우 빠르게 산화되어 광택을 잃음 (검게 변함).<br>
+                4Na + O<sub>2</sub> → 2Na<sub>2</sub>O</li>
+                <li><strong>물과의 반응:</strong> 격렬하게 반응하여 <span class="highlight-b">수소 기체(H<sub>2</sub>)</span> 발생, 수용액은 <span class="highlight-p">염기성</span>.<br>
+                2Na + 2H<sub>2</sub>O → 2NaOH + H<sub>2</sub></li>
+                <li><strong>반응성 크기:</strong> Li < Na < <span class="red-text">K</span> (원자 번호가 클수록 껍질이 많아 전자를 잃기 쉬움).</li>
+                <li><strong>보관:</strong> 석유(파라핀)나 벤젠 속에 보관 (공기, 물 차단).</li>
+            </ul>
+        </div>
+
+        <!-- Page 11: 할로젠 원소 -->
+        <div class="page">
+            <h1>11. 할로젠 원소 (17족)</h1>
+
+            <h2>1. 할로젠의 특징</h2>
+            <ul>
+                <li><strong>종류:</strong> 플루오린(F), 염소(Cl), 브로민(Br), 아이오딘(I)</li>
+                <li><strong>전자 배치:</strong> 원자가 전자 7개 → 전자 1개 얻어 -1가 음이온 되기 쉬움.</li>
+                <li><strong>존재 형태:</strong> 반응성이 커서 자연계에 원소 상태로 없고 화합물로 존재. 홑원소 물질은 <strong>이원자 분자</strong>(F<sub>2</sub>, Cl<sub>2</sub>, Br<sub>2</sub>, I<sub>2</sub>).</li>
+            </ul>
+
+            <h2>2. 색깔과 상태 (암기!)</h2>
+            <table>
+                <tr>
+                    <th>원소</th>
+                    <th>상태 (실온)</th>
+                    <th>색깔</th>
+                    <th>반응성 크기</th>
+                </tr>
+                <tr>
+                    <td>플루오린 (F<sub>2</sub>)</td>
+                    <td>기체</td>
+                    <td><span style="background-color: #ffffcc;">담황색</span></td>
+                    <td rowspan="4" style="vertical-align: middle;">
+                        위로 갈수록<br>
+                        (<span class="red-text">원자 번호 작을수록</span>)<br>
+                        반응성 큼!<br>
+                        (껍질이 적어 전자 끌어당기기 쉬움)
+                    </td>
+                </tr>
+                <tr>
+                    <td>염소 (Cl<sub>2</sub>)</td>
+                    <td>기체</td>
+                    <td><span style="background-color: #ccffcc;">황록색</span></td>
+                </tr>
+                <tr>
+                    <td>브로민 (Br<sub>2</sub>)</td>
+                    <td><span class="blue-text">액체</span></td>
+                    <td><span style="color: brown; font-weight: bold;">적갈색</span></td>
+                </tr>
+                <tr>
+                    <td>아이오딘 (I<sub>2</sub>)</td>
+                    <td>고체</td>
+                    <td><span style="color: purple; font-weight: bold;">보라색</span> (승화성)</td>
+                </tr>
+            </table>
+
+            <ul>
+                <li><strong>반응:</strong> 금속과 잘 반응(염 생성), 수소와 반응하여 할로젠화 수소 생성(물에 녹으면 산성).</li>
+            </ul>
+        </div>
+
+        <!-- Page 12: 화학 결합의 원리와 이온 결합 -->
+        <div class="page">
+            <h1>12. 화학 결합의 원리와 이온 결합</h1>
+
+            <h2>1. 화학 결합의 목적: 안정성</h2>
+            <ul>
+                <li><strong>옥텟 규칙 (Octet Rule):</strong> 가장 바깥 전자 껍질에 전자 <span class="highlight-b">8개</span>를 채워 비활성 기체(Ne, Ar)처럼 되려는 경향.</li>
+                <li><span class="note-box"><strong>※ 듀엣 규칙 (Duet Rule):</strong> 수소(H)는 헬륨(He)처럼 전자 2개만 채워도 안정해짐. (시험에서 수소가 옥텟 만족한다고 하면 X!)</span></li>
+            </ul>
+
+            <h2>2. 이온 결합 (Ionic Bond)</h2>
+            <ul>
+                <li><strong>정의:</strong> <span class="red-text">금속 양이온(+)</span>과 <span class="blue-text">비금속 음이온(-)</span> 사이의 <strong>정전기적 인력</strong>에 의한 결합.</li>
+                <li><strong>형성 과정 (NaCl):</strong> Na가 전자 1개를 Cl에게 줌 → Na<sup>+</sup>, Cl<sup>-</sup> 형성 → 인력으로 결합.</li>
+            </ul>
+
+            <h2>3. 이온 결합 물질의 성질</h2>
+            <ul>
+                <li><strong>결정 구조:</strong> 양이온과 음이온이 규칙적으로 배열된 결정 (분자가 아님).</li>
+                <li><strong>녹는점/끓는점:</strong> 정전기적 인력이 강해 매우 높음 (상온에서 고체).</li>
+                <li><strong>부서짐:</strong> 힘을 가하면 층이 밀려 <strong>같은 전하끼리 만나 반발력</strong>이 작용 → 쪼개지거나 부서짐.</li>
+                <li><strong>전기 전도성 (가장 중요!):</strong>
+                    <ul>
+                        <li><span class="red-text">고체:</span> X (이온이 강하게 결합되어 이동 불가)</li>
+                        <li><span class="blue-text">액체/수용액:</span> O (이온이 자유롭게 이동 가능)</li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Page 13: 공유 결합 -->
+        <div class="page">
+            <h1>13. 공유 결합 (Covalent Bond)</h1>
+
+            <h2>1. 공유 결합의 특징</h2>
+            <ul>
+                <li><strong>정의:</strong> 비금속 원소끼리 전자를 주고받는 대신 <span class="highlight-p">전자쌍을 공유</span>하여 형성.</li>
+                <li><strong>형성:</strong> 각 원자가 전자를 내놓아 공유 전자쌍을 만듦 → 둘 다 옥텟(또는 듀엣) 만족.</li>
+                <li><strong>종류:</strong>
+                    <ul>
+                        <li>단일 결합 (전자쌍 1개 공유): H-H, F-F</li>
+                        <li>이중 결합 (전자쌍 2개 공유): O=O, CO<sub>2</sub></li>
+                        <li>삼중 결합 (전자쌍 3개 공유): N≡N (매우 강해서 반응 잘 안 함)</li>
+                    </ul>
+                </li>
+            </ul>
+
+            <h2>2. 공유 결합 물질의 성질</h2>
+            <ul>
+                <li><strong>상태:</strong> 분자 사이의 인력이 약해 녹는점/끓는점이 낮음 (상온에서 기체, 액체 많음).</li>
+                <li><strong>전기 전도성:</strong> 대부분 없음 (고체, 액체 모두 전하를 띤 입자가 이동하지 않음).
+                    <ul>
+                        <li><span class="note-box"><strong>※ 예외: 흑연 (고체인데 전기 통함)</strong></span></li>
+                    </ul>
+                </li>
+            </ul>
+
+            <div class="note-box">
+                <strong>💡 1타 강사 꿀팁: 분자 구별법</strong><br><br>
+                화학식에 <strong>금속 원소</strong>(Na, Ca, Mg, K 등)가 하나라도 있다? → <span class="red-text">이온 결합 (분자 아님)</span><br>
+                전부 <strong>비금속 원소</strong>(C, H, O, N 등)로만 되어 있다? → 대부분 <span class="blue-text">공유 결합 (분자 O)</span><br>
+                (단, 흑연, 다이아몬드, 석영(SiO<sub>2</sub>)은 비금속이지만 공유 결정이라 분자가 아님!)
+            </div>
+        </div>
+
+    </div>
+</body>
+</html>
